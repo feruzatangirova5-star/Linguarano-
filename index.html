@@ -7,338 +7,470 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f3f4f6; color: #1f2937; padding: 14px 14px 40px; }
-    .container { max-width: 520px; margin: 0 auto; }
+    body { background: #f3f4f6; color: #1f2937; padding: 14px 14px 48px; }
+    .container { max-width: 540px; margin: 0 auto; }
 
-    .header { background: linear-gradient(135deg, #064e3b, #059669); color: #ffffff; border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.22); }
-    .brand { font-size: 12px; font-weight: 700; color: #fde68a; margin-bottom: 4px; }
-    .header h1 { font-size: 20px; margin-bottom: 6px; }
-    .header p { font-size: 13px; opacity: 0.92; line-height: 1.45; }
+    .header { background: linear-gradient(135deg, #064e3b, #059669); color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .header h1 { font-size: 18px; margin-bottom: 4px; }
+    .header p { font-size: 12px; opacity: 0.92; }
+    .admin-toggle { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    .card { background: #ffffff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
-    .card-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .card { background: #fff; border-radius: 16px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
-    .rules { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px; font-size: 12.5px; color: #064e3b; line-height: 1.5; }
-    .rules ul { padding-left: 18px; margin-top: 5px; }
-    .rules li { margin-bottom: 4px; }
+    .rules { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 11px; font-size: 12px; color: #064e3b; line-height: 1.5; }
+    .rules ul { padding-left: 18px; margin-top: 4px; }
 
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .course-btn { width: 100%; padding: 12px 10px; border: 1.5px solid #d1d5db; border-radius: 12px; background: #ffffff; color: #111827; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; position: relative; }
-    .course-btn.free { border-color: #10b981; background: #ecfdf5; }
-    .course-btn.active { border-color: #059669; box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2); }
-    .course-btn span { display: block; font-size: 11px; font-weight: 500; color: #4b5563; margin-top: 3px; }
-    .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-top: 5px; }
-    .tag.open { background: #059669; color: #fff; }
-    .tag.paid { background: #fef3c7; color: #92400e; }
+    .cbtn { width: 100%; padding: 11px 10px; border: 1.5px solid #d1d5db; border-radius: 12px; background: #fff; color: #111827; text-align: left; cursor: pointer; }
+    .cbtn.unlocked { border-color: #10b981; background: #ecfdf5; }
+    .cbtn.active { border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,0.22); }
+    .cbtn b { font-size: 13px; display: block; }
+    .cbtn small { font-size: 11px; color: #4b5563; display: block; margin-top: 2px; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-top: 5px; }
+    .badge.open { background: #059669; color: #fff; }
+    .badge.lock { background: #fef3c7; color: #92400e; }
 
-    .panel { display: none; margin-top: 14px; padding: 14px; border-radius: 14px; background: #f9fafb; border: 1px solid #e5e7eb; }
+    .panel { display: none; margin-top: 12px; padding: 14px; border-radius: 14px; background: #f9fafb; border: 1px solid #e5e7eb; }
     .panel.show { display: block; }
-    .panel h3 { font-size: 15px; color: #065f46; margin-bottom: 6px; }
-    .panel p { font-size: 13px; color: #374151; line-height: 1.5; margin-bottom: 10px; }
 
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: #059669; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; display: block; text-align: center; text-decoration: none; }
+    input, select { width: 100%; padding: 10px 11px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 13.5px; margin-top: 6px; margin-bottom: 8px; background: #fff; }
+    label { font-size: 12px; font-weight: 700; color: #374151; display: block; margin-top: 6px; }
+
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 11px; background: #059669; color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 6px; display: block; text-align: center; text-decoration: none; }
     .btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
     .btn.blue { background: #0284c7; }
     .btn.dark { background: #1f2937; }
+    .btn.sm { padding: 8px 10px; font-size: 12px; }
 
-    input { width: 100%; padding: 11px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 14px; margin-top: 8px; }
-
-    .q-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .q-title { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
-    .opt { display: block; width: 100%; text-align: left; padding: 9px 11px; margin-top: 6px; border: 1px solid #d1d5db; border-radius: 9px; background: #f9fafb; font-size: 13px; cursor: pointer; }
+    .q-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 11px; padding: 11px; margin-bottom: 8px; }
+    .q-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .opt { display: block; width: 100%; text-align: left; padding: 8px 10px; margin-top: 5px; border: 1px solid #d1d5db; border-radius: 8px; background: #f9fafb; font-size: 12.5px; cursor: pointer; }
     .opt.picked { border-color: #059669; background: #ecfdf5; font-weight: 700; }
 
-    .result-card { background: linear-gradient(135deg, #064e3b, #047857); color: #fff; border-radius: 14px; padding: 16px; border: 2px solid #fbbf24; margin-top: 12px; }
-    .cert-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 16px; margin-top: 12px; text-align: center; }
-    .qr-img { width: 130px; height: 130px; margin: 10px auto; display: block; border: 4px solid #fff; border-radius: 8px; }
+    .res-box { background: #064e3b; color: #fff; border-radius: 12px; padding: 14px; margin-top: 10px; }
+    canvas { width: 100%; border-radius: 12px; border: 1px solid #d1d5db; background: #fff; margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div class="brand">🎓 Buyuk Avlod Academy</div>
-      <h1>LinguaRano Online Academy</h1>
-      <p>Ingliz tilini oson, zamonaviy va puxta o‘rganish platformasi.</p>
+      <div>
+        <h1>🎓 LinguaRano Online Academy</h1>
+        <p>Aloqa: @english_rano • Video 70%+ • Test 60%+</p>
+      </div>
+      <button class="admin-toggle" onclick="toggleAdmin()">⚙️ Admin</button>
+    </div>
+
+    <!-- ADMIN PANELI -->
+    <div id="adminCard" class="card" style="display:none; border: 2px solid #059669;">
+      <div class="card-title">
+        <span>⚙️ Admin Boshqaruv Paneli</span>
+        <button class="btn sm dark" style="width:auto; margin:0;" onclick="toggleAdmin()">Yopish</button>
+      </div>
+
+      <label>Admin kirish paroli (standart: admin123)</label>
+      <input type="password" id="adminPass" placeholder="Parolni kiriting...">
+      <button class="btn sm blue" onclick="loginAdmin()">Admin panelga kirish</button>
+
+      <div id="adminBody" style="display:none; margin-top:10px;">
+        <label>Bo‘limni tanlang</label>
+        <select id="admCourseSelect" onchange="loadCourseAdminFields()"></select>
+
+        <label>Yopiq Telegram kanal havolasi (masalan: https://t.me/+AbCdEfGh)</label>
+        <input type="text" id="admChannelLink" placeholder="https://t.me/+...">
+
+        <label>Shu kurs uchun kirish paroli</label>
+        <input type="text" id="admCourseCode" placeholder="Masalan: B1-2026">
+
+        <label>Foydalanuvchi @username yoki ID (ruxsat berish uchun)</label>
+        <input type="text" id="admUserGrant" placeholder="@username yoki 123456789">
+
+        <button class="btn" onclick="saveCourseAdmin()">💾 Kanal, parol va ruxsatni saqlash</button>
+      </div>
     </div>
 
     <div class="card">
       <div class="rules">
         <b>📌 O‘qish tartibi:</b>
         <ul>
-          <li><b>A1 darajasi — BEPUL va OCHIQ.</b> Qolgan barcha bo‘limlar pullik.</li>
-          <li>Har bir darsda video (70%+), qo‘llanma va <b>15 talik quiz test</b> beriladi.</li>
-          <li>Sertifikat olish uchun har bir dars quiz testi natijasi (skrinshot/hisobot) avtomatik yuboriladi va 60%+ ball talab etiladi.</li>
+          <li><b>A1</b> bo‘limi ochiq. Qolgan kurslar to‘lov orqali (<b>@english_rano</b>) yoki parol/ruxsat bilan ochiladi.</li>
+          <li>Har darsda video (70%+), qo‘llanma va <b>15 talik quiz test</b> (60%+) mavjud.</li>
+          <li>Quiz natijasi <b>@english_rano</b> lichkasiga yuboriladi va sertifikatga ism-familiya + QR-kod joylashtiriladi.</li>
         </ul>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>👇 Kerakli bo‘limni tanlang:</span>
+        <span>👇 Bo‘limlar</span>
         <span style="font-size:11px; color:#059669;">@english_rano</span>
       </div>
 
-      <div class="grid">
-        <button class="course-btn free" onclick="openCourse('A1', this)">
-          📗 A1 Level
-          <span>Beginner • Boshlang‘ich</span>
-          <div class="tag open">✅ OCHIQ (BEPUL)</div>
-        </button>
+      <div class="grid" id="coursesGrid"></div>
 
-        <button class="course-btn" onclick="openCourse('A2', this)">
-          📘 A2 Level
-          <span>Elementary • Asosiy</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
-
-        <button class="course-btn" onclick="openCourse('B1', this)">
-          📙 B1 Level
-          <span>Intermediate • O‘rta</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
-
-        <button class="course-btn" onclick="openCourse('B2', this)">
-          📕 B2 Level
-          <span>Upper-Intermediate</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
-
-        <button class="course-btn" onclick="openCourse('C1', this)">
-          🎓 C1 Level
-          <span>Advanced • Yuqori</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
-
-        <button class="course-btn" onclick="openCourse('SPEAKING', this)">
-          🎙 Speaking
-          <span>Speaking Pro kursi</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
-
-        <button class="course-btn" onclick="openCourse('LISTENING', this)">
-          🎧 Listening
-          <span>Mock Techniques</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
-
-        <button class="course-btn" onclick="openCourse('WRITING', this)">
-          ✍️ Writing
-          <span>Essay & Task Pro</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
-
-        <button class="course-btn" onclick="openCourse('READING', this)">
-          📖 Reading
-          <span>Comprehension Pro</span>
-          <div class="tag paid">🔒 PULLIK</div>
-        </button>
+      <!-- YOPILGAN / TO'LOV OYNASI -->
+      <div id="lockPanel" class="panel">
+        <h3 id="lockTitle" style="color:#92400e; margin-bottom:6px;">🔒 Pullik bo‘lim</h3>
+        <p id="lockDesc" style="font-size:13px; color:#374151; margin-bottom:8px;"></p>
+        <a id="payBtn" class="btn gold" href="https://t.me/english_rano" target="_blank">💳 To‘lov qilish — @english_rano lichkasiga o‘tish</a>
+        <label>To‘lovdan keyin berilgan parolni kiriting:</label>
+        <input type="text" id="unlockInput" placeholder="Parolni yozing...">
+        <button class="btn dark" onclick="unlockCurrentCourse()">🔓 Kursni ochish</button>
       </div>
 
-      <!-- PULLIK BO'LIM OYNASI -->
-      <div id="paidPanel" class="panel">
-        <h3 id="paidTitle">🔒 Pullik bo‘lim</h3>
-        <p id="paidDesc"></p>
-        <a id="payLink" class="btn gold" href="https://t.me/teacher_rano" target="_blank">💳 To‘lov qilish uchun lichkaga o‘tish (@teacher_rano)</a>
-        <div style="margin-top:12px; font-size:12px; color:#4b5563;">To‘lovdan so‘ng berilgan kirish kodini kiriting (Demo kod: <b>RANO2026</b>):</div>
-        <input type="text" id="accessCode" placeholder="Kirish kodini kiriting...">
-        <button class="btn dark" onclick="unlockCourse()">🔓 Bo‘limni ochish</button>
-      </div>
+      <!-- OCHIQ KURS + 15 QUIZ + SERTIFIKAT SHABLONI -->
+      <div id="coursePanel" class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 id="activeCourseTitle" style="color:#065f46;"></h3>
+          <a id="channelBtn" class="btn sm blue" style="width:auto; margin:0;" href="https://t.me/english_rano" target="_blank">📢 Yopiq TG kanal</a>
+        </div>
 
-      <!-- OCHIQ BO'LIM VA 15 TALIK QUIZ OYNASI -->
-      <div id="openPanel" class="panel">
-        <h3 id="openTitle">📗 A1 Level — 1-dars</h3>
-        <p>1️⃣ Video darslikni kamida <b>70%</b> ko‘ring va 2️⃣ quyidagi <b>15 talik quiz testni</b> ishlang:</p>
-
-        <label style="display:flex; align-items:center; gap:8px; background:#ecfdf5; padding:10px; border-radius:10px; font-size:12.5px; margin-bottom:10px;">
-          <input type="checkbox" id="videoWatched" style="width:16px; height:16px; margin:0;" checked>
-          <span>✅ Video darslik ko‘rildi (85% bajarildi)</span>
+        <label style="display:flex; align-items:center; gap:8px; background:#ecfdf5; padding:9px; border-radius:10px; margin-top:10px; font-weight:600;">
+          <input type="checkbox" id="vidCheck" style="width:16px; height:16px; margin:0;" checked>
+          <span>🎥 Video darslik ko‘rildi (70%+)</span>
         </label>
 
-        <div id="quizContainer"></div>
+        <div id="quizList" style="margin-top:10px;"></div>
+        <button class="btn" onclick="submitQuiz()">📊 15 talik testni yakunlash va @english_rano ga yuborish</button>
+        <div id="quizResultBox"></div>
 
-        <button class="btn" onclick="finishQuiz()">📊 Testni yakunlash va Natijani yuborish</button>
+        <hr style="margin:16px 0; border:none; border-top:1px solid #e5e7eb;">
 
-        <div id="resultArea"></div>
+        <h3 style="color:#064e3b; margin-bottom:6px;">🏅 Sertifikat shabloniga ism va QR-kod qo‘yish</h3>
+        <label>Sertifikat shablon rasmini yuklang (yoki bo‘sh qoldirsangiz tayyor fon chiqadi)</label>
+        <input type="file" id="certTemplateFile" accept="image/*" onchange="handleTemplateUpload(event)">
+
+        <label>Ism va Familiya</label>
+        <input type="text" id="certFullName" placeholder="Masalan: Ra’no Tangirova">
+
+        <label>QR-kod joylashuvi</label>
+        <select id="qrPosition">
+          <option value="bottom-right">Pastki o‘ng burchak</option>
+          <option value="bottom-left">Pastki chap burchak</option>
+          <option value="top-right">Yuqori o‘ng burchak</option>
+        </select>
+
+        <button class="btn gold" onclick="generateCertificate()">✨ Sertifikatni tayyorlash (Ism + QR-kod)</button>
+        <canvas id="certCanvas" width="800" height="560"></canvas>
+        <button class="btn dark" onclick="downloadCertificate()">⬇️ Sertifikat rasmini yuklab olish</button>
       </div>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const ADMIN_PASS = 'admin123';
+    const CONTACT_USER = 'english_rano';
+
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+    const currentUserKey = tgUser
+      ? String(tgUser.id || tgUser.username || 'guest')
+      : (localStorage.getItem('lr_guest_id') || (() => {
+          const id = 'user_' + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem('lr_guest_id', id);
+          return id;
+        })());
+
+    const defaultState = {
+      courses: {
+        A1:        { name: '📗 A1 Level', sub: 'Boshlang‘ich • Bepul', free: true, code: 'A1OPEN', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        A2:        { name: '📘 A2 Level', sub: 'Asosiy daraja', free: false, code: 'A2-2026', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        B1:        { name: '📙 B1 Level', sub: 'O‘rta daraja', free: false, code: 'B1-2026', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        B2:        { name: '📕 B2 Level', sub: 'Yuqori o‘rta', free: false, code: 'B2-2026', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        C1:        { name: '🎓 C1 Level', sub: 'Yuqori daraja', free: false, code: 'C1-2026', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        SPEAKING:  { name: '🎙 Speaking', sub: 'Speaking Pro', free: false, code: 'SPK-2026', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        LISTENING: { name: '🎧 Listening', sub: 'Mock Techniques', free: false, code: 'LST-2026', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        WRITING:   { name: '✍️ Writing', sub: 'Writing Pro', free: false, code: 'WRT-2026', channel: 'https://t.me/english_rano', grantedUsers: [] },
+        READING:   { name: '📖 Reading', sub: 'Reading Pro', free: false, code: 'RED-2026', channel: 'https://t.me/english_rano', grantedUsers: [] }
+      },
+      unlockedByUser: {
+        [currentUserKey]: ['A1']
+      }
+    };
+
+    let state = JSON.parse(localStorage.getItem('lr_state_v1') || 'null') || defaultState;
+    if (!state.unlockedByUser[currentUserKey]) state.unlockedByUser[currentUserKey] = ['A1'];
+
+    function saveState() {
+      localStorage.setItem('lr_state_v1', JSON.stringify(state));
     }
 
-    const ADMIN_USERNAME = 'teacher_rano';
-    const UNLOCK_CODE = 'RANO2026';
-
-    const courseData = {
-      A1:        { title: '📗 A1 Level (Bepul)', paid: false, desc: 'Boshlang‘ich grammatika, kundalik iboralar, video darslik va 15 talik quiz test.' },
-      A2:        { title: '📘 A2 Level', paid: true, desc: 'A2 daraja video darslari, PDF qo‘llanmalar, 15 talik testlar va QR-sertifikat.' },
-      B1:        { title: '📙 B1 Level', paid: true, desc: 'B1 daraja to‘liq kursi, video tahlillar, 15 talik testlar va QR-sertifikat.' },
-      B2:        { title: '📕 B2 Level', paid: true, desc: 'B2 daraja murakkab mavzular, mock testlar va rasmiy QR-sertifikat.' },
-      C1:        { title: '🎓 C1 Level', paid: true, desc: 'C1 Advanced daraja darslari, akademik ingliz tili va QR-sertifikat.' },
-      SPEAKING:  { title: '🎙 Speaking Pro', paid: true, desc: 'Ravon gapirish, talaffuz va Speaking savollariga tayyor shablonlar.' },
-      LISTENING: { title: '🎧 Listening Mock Techniques', paid: true, desc: 'Eshitish testlarida kalit so‘zlarni topish va yuqori ball olish texnikasi.' },
-      WRITING:   { title: '✍️ Writing Pro', paid: true, desc: 'Insho (Essay) va akademik xat yozish qoidalari hamda tekshiruv.' },
-      READING:   { title: '📖 Reading Pro', paid: true, desc: 'Matnlarni tez tahlil qilish, True/False/Not Given va Heading texnikalari.' }
-    };
+    function isCourseOpen(key) {
+      const c = state.courses[key];
+      if (!c) return false;
+      if (c.free) return true;
+      const userList = state.unlockedByUser[currentUserKey] || [];
+      if (userList.includes(key)) return true;
+      if (tgUser) {
+        const tag1 = tgUser.username ? ('@' + tgUser.username.toLowerCase()) : '';
+        const tag2 = tgUser.username ? tgUser.username.toLowerCase() : '';
+        const idStr = String(tgUser.id || '');
+        const grants = (c.grantedUsers || []).map(x => x.trim().toLowerCase());
+        if ((tag1 && grants.includes(tag1)) || (tag2 && grants.includes(tag2)) || (idStr && grants.includes(idStr))) {
+          return true;
+        }
+      }
+      return false;
+    }
 
     const questions15 = [
       { q: '1. She ___ a student.', opts: ['am', 'is', 'are'], ans: 1 },
       { q: '2. They ___ from Samarkand.', opts: ['is', 'am', 'are'], ans: 2 },
       { q: '3. I ___ English every day.', opts: ['study', 'studies', 'studying'], ans: 0 },
       { q: '4. He ___ to school by bus.', opts: ['go', 'goes', 'going'], ans: 1 },
-      { q: '5. Choose the plural form of "book":', opts: ['bookes', 'books', 'book'], ans: 1 },
+      { q: '5. Plural of "book":', opts: ['bookes', 'books', 'book'], ans: 1 },
       { q: '6. ___ you like coffee?', opts: ['Does', 'Is', 'Do'], ans: 2 },
       { q: '7. My mother is ___ doctor.', opts: ['a', 'an', 'the'], ans: 0 },
       { q: '8. It is ___ apple.', opts: ['a', 'an', 'two'], ans: 1 },
-      { q: '9. We ___ watching TV now.', opts: ['is', 'am', 'are'], ans: 2 },
+      { q: '9. We ___ studying now.', opts: ['is', 'am', 'are'], ans: 2 },
       { q: '10. Yesterday I ___ at home.', opts: ['was', 'were', 'am'], ans: 0 },
       { q: '11. Opposite of "big":', opts: ['tall', 'small', 'fast'], ans: 1 },
-      { q: '12. How ___ brothers do you have?', opts: ['much', 'many', 'old'], ans: 1 },
-      { q: '13. She ___ got a new phone.', opts: ['have', 'has', 'is'], ans: 1 },
-      { q: '14. Look! The birds ___ flying.', opts: ['is', 'are', 'was'], ans: 1 },
+      { q: '12. How ___ books do you have?', opts: ['much', 'many', 'old'], ans: 1 },
+      { q: '13. She ___ got a new book.', opts: ['have', 'has', 'is'], ans: 1 },
+      { q: '14. Look! They ___ coming.', opts: ['is', 'are', 'was'], ans: 1 },
       { q: '15. Translate: "Kitob o‘qimoq"', opts: ['read a book', 'write a book', 'buy a book'], ans: 0 }
     ];
 
-    let activeCourse = 'A1';
-    let userAnswers = {};
+    let activeKey = 'A1';
+    let answers = {};
+    let templateImg = null;
 
-    function openCourse(key, btn) {
-      document.querySelectorAll('.course-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      activeCourse = key;
+    function renderCoursesGrid() {
+      const grid = document.getElementById('coursesGrid');
+      const sel = document.getElementById('admCourseSelect');
+      sel.innerHTML = '';
+      grid.innerHTML = Object.keys(state.courses).map(key => {
+        const c = state.courses[key];
+        const open = isCourseOpen(key);
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
 
-      const info = courseData[key];
-      const paidPanel = document.getElementById('paidPanel');
-      const openPanel = document.getElementById('openPanel');
+        return `
+          <button class="cbtn ${open ? 'unlocked' : ''} ${activeKey === key ? 'active' : ''}" onclick="selectCourse('${key}')">
+            <b>${c.name}</b>
+            <small>${c.sub}</small>
+            <span class="badge ${open ? 'open' : 'lock'}">${open ? '✅ OCHIQ' : '🔒 PULLIK'}</span>
+          </button>
+        `;
+      }).join('');
+      sel.value = activeKey;
+    }
 
-      if (info.paid) {
-        openPanel.classList.remove('show');
-        paidPanel.classList.add('show');
-        document.getElementById('paidTitle').textContent = '🔒 ' + info.title + ' (Pullik bo‘lim)';
-        document.getElementById('paidDesc').textContent = info.desc + ' Ushbu bo‘limni ochish uchun adminga murojaat qiling.';
-        const msg = encodeURIComponent(`Assalomu alaykum! LinguaRano Online Academy platformasida "${info.title}" bo'limiga to'lov qilmoqchi edim.`);
-        document.getElementById('payLink').href = `https://t.me/${ADMIN_USERNAME}?text=${msg}`;
+    function selectCourse(key) {
+      activeKey = key;
+      renderCoursesGrid();
+
+      const c = state.courses[key];
+      const open = isCourseOpen(key);
+      const lockPanel = document.getElementById('lockPanel');
+      const coursePanel = document.getElementById('coursePanel');
+
+      if (!open) {
+        coursePanel.classList.remove('show');
+        lockPanel.classList.add('show');
+        document.getElementById('lockTitle').textContent = `🔒 ${c.name} — Pullik bo‘lim`;
+        document.getElementById('lockDesc').textContent = `Bu bo‘limni ochish uchun @${CONTACT_USER} lichkasiga to‘lov qiling yoki parol kiriting.`;
+        const txt = encodeURIComponent(`Assalomu alaykum! "${c.name}" kursiga to'lov qilmoqchiman.`);
+        document.getElementById('payBtn').href = `https://t.me/${CONTACT_USER}?text=${txt}`;
       } else {
-        paidPanel.classList.remove('show');
-        openPanel.classList.add('show');
-        document.getElementById('openTitle').textContent = info.title + ' — 1-dars va 15 talik Quiz';
-        document.getElementById('resultArea').innerHTML = '';
+        lockPanel.classList.remove('show');
+        coursePanel.classList.add('show');
+        document.getElementById('activeCourseTitle').textContent = `${c.name} — Dars va 15 Quiz`;
+        document.getElementById('channelBtn').href = c.channel || `https://t.me/${CONTACT_USER}`;
+        document.getElementById('quizResultBox').innerHTML = '';
         renderQuiz();
+        generateCertificate();
       }
     }
 
-    function unlockCourse() {
-      const code = document.getElementById('accessCode').value.trim().toUpperCase();
-      if (code === UNLOCK_CODE) {
-        courseData[activeCourse].paid = false;
-        document.getElementById('accessCode').value = '';
-        openCourse(activeCourse, document.querySelector('.course-btn.active'));
+    function unlockCurrentCourse() {
+      const entered = document.getElementById('unlockInput').value.trim();
+      const expected = state.courses[activeKey].code;
+      if (entered && entered === expected) {
+        if (!state.unlockedByUser[currentUserKey].includes(activeKey)) {
+          state.unlockedByUser[currentUserKey].push(activeKey);
+          saveState();
+        }
+        document.getElementById('unlockInput').value = '';
+        selectCourse(activeKey);
+        alert('✅ Kurs ochildi! Endi ushbu akkauntda ochiq turadi.');
       } else {
-        alert('❌ Kod noto‘g‘ri! To‘lov qilish uchun @teacher_rano lichkasiga yozing.');
+        alert('❌ Parol noto‘g‘ri. To‘lov uchun @english_rano lichkasiga yozing.');
       }
+    }
+
+    function toggleAdmin() {
+      const card = document.getElementById('adminCard');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function loginAdmin() {
+      const p = document.getElementById('adminPass').value.trim();
+      if (p === ADMIN_PASS) {
+        document.getElementById('adminBody').style.display = 'block';
+        loadCourseAdminFields();
+      } else {
+        alert('❌ Admin paroli noto‘g‘ri.');
+      }
+    }
+
+    function loadCourseAdminFields() {
+      const key = document.getElementById('admCourseSelect').value;
+      const c = state.courses[key];
+      document.getElementById('admChannelLink').value = c.channel || '';
+      document.getElementById('admCourseCode').value = c.code || '';
+      document.getElementById('admUserGrant').value = (c.grantedUsers || []).join(', ');
+    }
+
+    function saveCourseAdmin() {
+      const key = document.getElementById('admCourseSelect').value;
+      const c = state.courses[key];
+      c.channel = document.getElementById('admChannelLink').value.trim() || `https://t.me/${CONTACT_USER}`;
+      c.code = document.getElementById('admCourseCode').value.trim() || c.code;
+      const rawUsers = document.getElementById('admUserGrant').value.trim();
+      c.grantedUsers = rawUsers ? rawUsers.split(',').map(s => s.trim()).filter(Boolean) : [];
+      saveState();
+      renderCoursesGrid();
+      if (activeKey === key) selectCourse(key);
+      alert('✅ Sozlamalar saqlandi!');
     }
 
     function renderQuiz() {
-      userAnswers = {};
-      const html = questions15.map((item, qIdx) => {
-        const optsHtml = item.opts.map((opt, oIdx) =>
-          `<button class="opt" id="opt-${qIdx}-${oIdx}" onclick="pickOpt(${qIdx}, ${oIdx})">${opt}</button>`
+      answers = {};
+      document.getElementById('quizList').innerHTML = questions15.map((item, qi) => {
+        const opts = item.opts.map((o, oi) =>
+          `<button class="opt" id="o-${qi}-${oi}" onclick="pickAns(${qi},${oi})">${o}</button>`
         ).join('');
-        return `<div class="q-box"><div class="q-title">${item.q}</div>${optsHtml}</div>`;
+        return `<div class="q-box"><div class="q-title">${item.q}</div>${opts}</div>`;
       }).join('');
-      document.getElementById('quizContainer').innerHTML = html;
     }
 
-    function pickOpt(qIdx, oIdx) {
-      userAnswers[qIdx] = oIdx;
+    function pickAns(qi, oi) {
+      answers[qi] = oi;
       for (let i = 0; i < 3; i++) {
-        const el = document.getElementById(`opt-${qIdx}-${i}`);
+        const el = document.getElementById(`o-${qi}-${i}`);
         if (el) el.classList.remove('picked');
       }
-      document.getElementById(`opt-${qIdx}-${oIdx}`).classList.add('picked');
+      document.getElementById(`o-${qi}-${oi}`).classList.add('picked');
     }
 
-    function finishQuiz() {
-      if (!document.getElementById('videoWatched').checked) {
-        alert('⚠️ Avval videoni kamida 70% ko‘rganingizni belgilang!');
+    function submitQuiz() {
+      if (!document.getElementById('vidCheck').checked) {
+        alert('⚠️ Avval videoni (70%+) ko‘rganingizni belgilang.');
         return;
       }
-
-      let correct = 0;
-      questions15.forEach((item, idx) => {
-        if (userAnswers[idx] === item.ans) correct++;
-      });
-
-      const percent = Math.round((correct / questions15.length) * 100);
-      const passed = percent >= 60;
+      let score = 0;
+      questions15.forEach((item, idx) => { if (answers[idx] === item.ans) score++; });
+      const pct = Math.round((score / 15) * 100);
+      const passed = pct >= 60;
+      const nameInput = document.getElementById('certFullName').value.trim()
+        || (tgUser ? `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.trim() : 'O‘quvchi');
       const now = new Date().toLocaleString('uz-UZ');
-      const userName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
-        ? `${tg.initDataUnsafe.user.first_name || ''} ${tg.initDataUnsafe.user.last_name || ''}`.trim()
-        : 'Talaba';
 
-      const reportText =
-        `📸 LINGUARANO QUIZ NATIJA (SCREEN-HISOBOT)\n` +
-        `👤 Talaba: ${userName}\n` +
-        `📚 Bo‘lim: ${courseData[activeCourse].title} (1-dars)\n` +
-        `✅ Natija: ${correct}/15 (${percent}%)\n` +
-        `🎥 Video: 85% ko‘rildi\n` +
+      const msg =
+        `📸 QUIZ NATIJA (SCREEN-HISOBOT)\n` +
+        `👤 Ism-familiya: ${nameInput}\n` +
+        `📚 Kurs: ${state.courses[activeKey].name}\n` +
+        `✅ Natija: ${score}/15 (${pct}%)\n` +
         `🕒 Vaqt: ${now}\n` +
-        `🏅 Holat: ${passed ? 'O‘TDI (Sertifikatga ruxsat)' : 'Qayta topshirish kerak (60%+)'}`;
+        `🏅 Holat: ${passed ? 'O‘TDI (60%+)' : 'Qayta topshirish kerak'}`;
 
-      // Telegram botga avtomatik ma'lumot uzatish (WebApp ichida ochilgan bo'lsa)
       if (tg && tg.sendData) {
-        try {
-          tg.sendData(JSON.stringify({
-            type: 'quiz_screen_report',
-            student: userName,
-            course: courseData[activeCourse].title,
-            score: correct,
-            total: 15,
-            percent: percent,
-            passed: passed,
-            time: now
-          }));
-        } catch (e) {}
+        try { tg.sendData(JSON.stringify({ name: nameInput, course: activeKey, score, pct, passed, now })); } catch (e) {}
       }
 
-      const sendTgUrl = `https://t.me/${ADMIN_USERNAME}?text=${encodeURIComponent(reportText)}`;
-      const qrData = encodeURIComponent(`LinguaRano Certificate | ${userName} | ${courseData[activeCourse].title} | ${percent}% | ${now}`);
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrData}`;
-
-      let html = `
-        <div class="result-card">
-          <div style="font-size:12px; color:#fde68a; font-weight:700;">📸 AVTOMATIK QUIZ SCREEN-HISOBOT</div>
-          <div style="font-size:18px; font-weight:800; margin:6px 0;">Natija: ${correct} / 15 (${percent}%)</div>
-          <div style="font-size:12.5px; opacity:0.95;">👤 Talaba: <b>${userName}</b></div>
-          <div style="font-size:12.5px; opacity:0.95;">📚 Kurs: <b>${courseData[activeCourse].title}</b></div>
-          <div style="font-size:12px; opacity:0.85; margin-top:4px;">🕒 ${now}</div>
-          <a class="btn gold" href="${sendTgUrl}" target="_blank">📤 Natija screen-hisobotini @teacher_rano ga yuborish</a>
+      const tgShareUrl = `https://t.me/${CONTACT_USER}?text=${encodeURIComponent(msg)}`;
+      document.getElementById('quizResultBox').innerHTML = `
+        <div class="res-box">
+          <div style="font-size:16px; font-weight:800;">Natija: ${score}/15 (${pct}%) — ${passed ? 'O‘TDINGIZ ✅' : '60% KERAK ❌'}</div>
+          <div style="font-size:12px; margin-top:4px; opacity:0.9;">${nameInput} • ${now}</div>
+          <a class="btn gold" href="${tgShareUrl}" target="_blank">📤 Natija hisobotini @english_rano ga yuborish</a>
         </div>
       `;
-
-      if (passed) {
-        html += `
-          <div class="cert-box">
-            <div style="font-size:12px; font-weight:700; color:#92400e;">🎓 BUYUK AVLOD ACADEMY</div>
-            <div style="font-size:17px; font-weight:800; color:#064e3b; margin:4px 0;">RASMIY SERTIFIKAT</div>
-            <div style="font-size:13px; color:#374151;">Ushbu sertifikat <b>${userName}</b>ga <b>${courseData[activeCourse].title}</b> kursini ${percent}% natija bilan muvaffaqiyatli yakunlagani uchun berildi.</div>
-            <img class="qr-img" src="${qrUrl}" alt="QR Sertifikat">
-            <div style="font-size:11px; color:#6b7280;">QR-kod orqali haqiqiyligi tasdiqlangan • @english_rano</div>
-          </div>
-        `;
-      } else {
-        html += `<div style="margin-top:10px; padding:10px; background:#fee2e2; color:#991b1b; border-radius:10px; font-size:13px;">❌ Sertifikat olish uchun kamida <b>60%</b> (9/15) ball to‘plashingiz kerak. Testni qaytadan ishlang.</div>`;
-      }
-
-      document.getElementById('resultArea').innerHTML = html;
     }
 
-    // Sahifa ochilganda A1 avtomatik ochiq turadi
-    openCourse('A1', document.querySelector('.course-btn.free'));
+    function handleTemplateUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          templateImg = img;
+          generateCertificate();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateCertificate() {
+      const canvas = document.getElementById('certCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const fullName = document.getElementById('certFullName').value.trim() || 'Ism Familiya';
+      const courseName = state.courses[activeKey].name;
+      const pos = document.getElementById('qrPosition').value;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (templateImg) {
+        ctx.drawImage(templateImg, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#fffbeb';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+        ctx.fillStyle = '#064e3b';
+        ctx.font = 'bold 34px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('LINGUARANO ONLINE ACADEMY', w / 2, 110);
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '20px Arial';
+        ctx.fillText(`${courseName} kursi muvaffaqiyatli yakunlandi`, w / 2, 165);
+      }
+
+      // Ism-familiyani shablon markaziga yozish
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 40px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(fullName, w / 2, h / 2 + 10);
+
+      // QR-kodni tanlangan joyga chizish
+      const qrSize = 115;
+      let qx = w - qrSize - 42;
+      let qy = h - qrSize - 42;
+      if (pos === 'bottom-left') { qx = 42; qy = h - qrSize - 42; }
+      if (pos === 'top-right') { qx = w - qrSize - 42; qy = 42; }
+
+      const qrPayload = encodeURIComponent(`LinguaRano | ${fullName} | ${courseName} | @english_rano`);
+      const qrImg = new Image();
+      qrImg.crossOrigin = 'anonymous';
+      qrImg.onload = function() {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qx - 6, qy - 6, qrSize + 12, qrSize + 12);
+        ctx.drawImage(qrImg, qx, qy, qrSize, qrSize);
+      };
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrPayload}`;
+    }
+
+    function downloadCertificate() {
+      const canvas = document.getElementById('certCanvas');
+      const link = document.createElement('a');
+      link.download = 'sertifikat-linguarano.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    renderCoursesGrid();
+    selectCourse('A1');
   </script>
 </body>
   </html>
