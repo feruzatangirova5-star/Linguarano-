@@ -461,7 +461,7 @@
   <div class="header">
     <div>
       <h1>🎓 LinguaRano Online Academy</h1>
-      <p>Aloqa: @english_rano • Video 70%+ • Test 60%+</p>
+      <p>Aloqa: @english_rano • Test 60%+ • QR Sertifikat</p>
     </div>
     <button class="admin-btn" onclick="openAdminLogin()">⚙️ Admin</button>
   </div>
@@ -488,7 +488,7 @@
     <strong>📌 O‘qish tartibi:</strong>
     <ul>
       <li><strong>A1 bo‘limi ochiq va bepul.</strong> Qolgan kurslar to‘lov orqali (@english_rano) yoki parol bilan ochiladi.</li>
-      <li>Har bir darsda video (70%+), qo‘llanma fayllar va <strong>25 talik quiz test (60%+)</strong> mavjud.</li>
+      <li>Video darsni ko‘rish ixtiyoriy — <strong>25 talik quiz testdan 60%+ (15 ta)</strong> to‘plasangiz kifoya.</li>
       <li>Sinovdan o‘tganlarga avtomatik <strong>QR-kodli Sertifikat</strong> va <strong>Tashakkurnoma</strong> beriladi.</li>
     </ul>
   </div>
@@ -513,7 +513,7 @@
 
     <label class="video-check">
       <input type="checkbox" id="videoWatchedCheck" />
-      <span>🎬 Video darslikni ko‘rdim (70%+)</span>
+      <span>🎬 Video darslikni ko‘rdim (ixtiyoriy)</span>
     </label>
 
     <div class="quiz-progress">
@@ -725,9 +725,10 @@
     { id: "b1", icon: "📙", title: "B1 Level", sub: "O'rta daraja", free: false, pass: "b1rano", channel: "https://t.me", files: [] },
     { id: "b2", icon: "📕", title: "B2 Level", sub: "Yuqori o'rta", free: false, pass: "b2rano", channel: "https://t.me", files: [] },
     { id: "c1", icon: "🎓", title: "C1 Level", sub: "Yuqori daraja", free: false, pass: "c1rano", channel: "https://t.me", files: [] },
+    { id: "vocabulary", icon: "📚", title: "Vocabulary", sub: "Vocabulary Pro", free: false, pass: "vocabrano", channel: "https://t.me", files: [] },
     { id: "speaking", icon: "🎙", title: "Speaking", sub: "Speaking Pro", free: false, pass: "speakrano", channel: "https://t.me", files: [] },
     { id: "listening", icon: "🎧", title: "Listening", sub: "Mock Techniques", free: false, pass: "listenrano", channel: "https://t.me", files: [] },
-    { id: "writing", icon: "✍️", title: "Writing", sub: "Writing Pro", free: false, pass: "writerano", channel: "https://t.me", files: [] }
+    { id: "reading", icon: "📖", title: "Reading Pro", sub: "Reading Pro", free: false, pass: "readrano", channel: "https://t.me", files: [] }
   ];
 
   const QUESTIONS = [
@@ -760,7 +761,8 @@
     { level: "Sal qiyinroq", cls: "lvl-hard", q: "25. I look forward to ___ from you soon.", opts: ["hear", "hearing", "heard"], ans: 1 }
   ];
 
-  let courses = JSON.parse(localStorage.getItem("lr_courses")) || DEFAULT_COURSES;
+  let storedCourses = JSON.parse(localStorage.getItem("lr_courses_v2"));
+  let courses = storedCourses && storedCourses.length === DEFAULT_COURSES.length ? storedCourses : DEFAULT_COURSES;
   let unlockedIds = JSON.parse(localStorage.getItem("lr_unlocked")) || ["a1"];
   let resultsLog = JSON.parse(localStorage.getItem("lr_results")) || [];
   let adminPass = localStorage.getItem("lr_admin_pass") || "admin2026";
@@ -777,17 +779,16 @@
       const isOpen = c.free || unlockedIds.includes(c.id);
       const isActive = activeCourse.id === c.id;
       const div = document.createElement("div");
-      div.className = `course-card ${isActive ? "active" : ""}`;
-      div.onclick = () => selectCourse(c);
-      div.innerHTML = `
-        <div>
-          <div class="course-title">${c.icon} ${c.title}</div>
-          <div class="course-sub">${c.sub}</div>
-        </div>
-        <span class="badge ${isOpen ? "badge-open" : "badge-locked"}">
-          ${isOpen ? "✅ OCHIQ" : "🔒 PULLIK"}
-        </span>
-      `;
+      div.className = "course-card " + (isActive ? "active" : "");
+      div.onclick = function() { selectCourse(c); };
+      div.innerHTML =
+        '<div>' +
+          '<div class="course-title">' + c.icon + ' ' + c.title + '</div>' +
+          '<div class="course-sub">' + c.sub + '</div>' +
+        '</div>' +
+        '<span class="badge ' + (isOpen ? 'badge-open' : 'badge-locked') + '">' +
+          (isOpen ? '✅ OCHIQ' : '🔒 PULLIK') +
+        '</span>';
       grid.appendChild(div);
     });
   }
@@ -796,7 +797,7 @@
     const isOpen = course.free || unlockedIds.includes(course.id);
     if (!isOpen) {
       pendingCourse = course;
-      document.getElementById("passModalTitle").innerText = `🔒 ${course.title} — Kirish`;
+      document.getElementById("passModalTitle").innerText = "🔒 " + course.title + " — Kirish";
       document.getElementById("coursePassInput").value = "";
       document.getElementById("coursePassModal").style.display = "block";
       return;
@@ -819,21 +820,20 @@
   }
 
   function renderWorkspace() {
-    document.getElementById("activeCourseTitle").innerText = `${activeCourse.icon} ${activeCourse.title} — Dars va 25 Quiz`;
+    document.getElementById("activeCourseTitle").innerText = activeCourse.icon + " " + activeCourse.title + " — Dars va 25 Quiz";
     document.getElementById("tgChannelBtn").href = activeCourse.channel || "https://t.me";
 
     const filesList = document.getElementById("courseFilesList");
     filesList.innerHTML = "";
     if (!activeCourse.files || activeCourse.files.length === 0) {
-      filesList.innerHTML = `<div class="file-item" style="color:#64748b;">Hozircha qo‘shimcha fayl yuklanmagan</div>`;
+      filesList.innerHTML = '<div class="file-item" style="color:#64748b;">Hozircha qo‘shimcha fayl yuklanmagan</div>';
     } else {
       activeCourse.files.forEach(f => {
-        filesList.innerHTML += `
-          <div class="file-item">
-            <span>📄 ${f.name}</span>
-            <a href="${f.url}" target="_blank">Ochish ↗</a>
-          </div>
-        `;
+        filesList.innerHTML +=
+          '<div class="file-item">' +
+            '<span>📄 ' + f.name + '</span>' +
+            '<a href="' + f.url + '" target="_blank">Ochish ↗</a>' +
+          '</div>';
       });
     }
   }
@@ -846,18 +846,16 @@
       qDiv.className = "q-box";
       let optsHtml = "";
       item.opts.forEach((opt, oIdx) => {
-        optsHtml += `
-          <label class="opt-label">
-            <input type="radio" name="q_${idx}" value="${oIdx}" onchange="updateCounter()" />
-            <span>${opt}</span>
-          </label>
-        `;
+        optsHtml +=
+          '<label class="opt-label">' +
+            '<input type="radio" name="q_' + idx + '" value="' + oIdx + '" onchange="updateCounter()" />' +
+            '<span>' + opt + '</span>' +
+          '</label>';
       });
-      qDiv.innerHTML = `
-        <span class="q-level ${item.cls}">${item.level}</span>
-        <div class="q-title">${item.q}</div>
-        ${optsHtml}
-      `;
+      qDiv.innerHTML =
+        '<span class="q-level ' + item.cls + '">' + item.level + '</span>' +
+        '<div class="q-title">' + item.q + '</div>' +
+        optsHtml;
       container.appendChild(qDiv);
     });
   }
@@ -865,22 +863,16 @@
   function updateCounter() {
     let answered = 0;
     QUESTIONS.forEach((_, idx) => {
-      if (document.querySelector(`input[name="q_${idx}"]:checked`)) answered++;
+      if (document.querySelector('input[name="q_' + idx + '"]:checked')) answered++;
     });
-    document.getElementById("answeredCounter").innerText = `Belgilangan: ${answered} / 25`;
+    document.getElementById("answeredCounter").innerText = "Belgilangan: " + answered + " / 25";
   }
 
   function submitQuiz() {
-    const videoChecked = document.getElementById("videoWatchedCheck").checked;
-    if (!videoChecked) {
-      alert("⚠️ Avval 'Video darslikni ko‘rdim (70%+)' katakchasini belgilang!");
-      return;
-    }
-
     let score = 0;
     let unanswered = 0;
     QUESTIONS.forEach((item, idx) => {
-      const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+      const selected = document.querySelector('input[name="q_' + idx + '"]:checked');
       if (!selected) {
         unanswered++;
       } else if (parseInt(selected.value, 10) === item.ans) {
@@ -889,7 +881,7 @@
     });
 
     if (unanswered > 0) {
-      if (!confirm(`Siz ${unanswered} ta savolni belgilamadingiz. Baribir yakunlaysizmi?`)) return;
+      if (!confirm("Siz " + unanswered + " ta savolni belgilamadingiz. Baribir yakunlaysizmi?")) return;
     }
 
     const percent = Math.round((score / QUESTIONS.length) * 100);
@@ -921,28 +913,26 @@
 
     if (passed) {
       banner.className = "result-banner result-pass";
-      banner.innerHTML = `
-        <div style="font-size: 22px; font-weight: 800; margin-bottom: 4px;">🎉 Tabriklaymiz! ${score}/25 (${percent}%)</div>
-        <div style="font-size: 13.5px;">Sinovdan muvaffaqiyatli o‘tdingiz! Pastda ismingizni yozib Sertifikat va Tashakkurnomani yuklab oling.</div>
-      `;
+      banner.innerHTML =
+        '<div style="font-size: 22px; font-weight: 800; margin-bottom: 4px;">🎉 Tabriklaymiz! ' + score + '/25 (' + percent + '%)</div>' +
+        '<div style="font-size: 13.5px;">Sinovdan muvaffaqiyatli o‘tdingiz! Pastda ismingizni yozib Sertifikat va Tashakkurnomani yuklab oling.</div>';
       certBox.classList.remove("hidden");
     } else {
       banner.className = "result-banner result-fail";
-      banner.innerHTML = `
-        <div style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">❌ Natija: ${score}/25 (${percent}%)</div>
-        <div style="font-size: 13.5px;">Sertifikat olish uchun kamida 60% (15 ta to‘g‘ri javob) kerak. Qaytadan urinib ko‘ring!</div>
-      `;
+      banner.innerHTML =
+        '<div style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">❌ Natija: ' + score + '/25 (' + percent + '%)</div>' +
+        '<div style="font-size: 13.5px;">Sertifikat olish uchun kamida 60% (15 ta to‘g‘ri javob) kerak. Qaytadan urinib ko‘ring!</div>';
       certBox.classList.add("hidden");
     }
 
     const tgText = encodeURIComponent(
-      `🎓 LinguaRano Online Academy — Test Natijasi\n` +
-      `🆔 ID: ${docId}\n` +
-      `📚 Bo'lim: ${activeCourse.title}\n` +
-      `📊 Natija: ${score}/25 (${percent}%)\n` +
-      `📅 Sana: ${dateStr}`
+      "🎓 LinguaRano Online Academy — Test Natijasi\n" +
+      "🆔 ID: " + docId + "\n" +
+      "📚 Bo'lim: " + activeCourse.title + "\n" +
+      "📊 Natija: " + score + "/25 (" + percent + "%)\n" +
+      "📅 Sana: " + dateStr
     );
-    document.getElementById("sendTgResultBtn").href = `https://t.me{tgText}`;
+    document.getElementById("sendTgResultBtn").href = "https://t.me" + tgText;
     resultCard.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -961,7 +951,7 @@
       setTimeout(() => {
         const img = container.querySelector("img");
         resolve(img ? img.src : null);
-      }, 120);
+      }, 150);
     });
   }
 
@@ -1070,7 +1060,7 @@
     ctx.textAlign = "center";
     ctx.font = "bold 14px Arial, sans-serif";
     ctx.fillStyle = "#14284b";
-    ctx.fillText(`ID: ${docId}`, 204, 1192);
+    ctx.fillText("ID: " + docId, 204, 1192);
 
     ctx.beginPath();
     ctx.arc(500, 1090, 66, 0, Math.PI * 2);
@@ -1095,7 +1085,7 @@
     if (signatureDataUrl) {
       const sigImg = new Image();
       sigImg.src = signatureDataUrl;
-      await new Promise(r => (sigImg.onload = r));
+      await new Promise(r => { sigImg.onload = r; });
       const ratio = sigImg.width / sigImg.height;
       const drawH = 82;
       const drawW = Math.min(210, drawH * ratio);
@@ -1136,40 +1126,40 @@
     }
 
     const parentGreeting = parentRaw
-      ? `Hurmatli ${parentRaw}!`
-      : `Hurmatli ${studentName}ning ota-onasi!`;
+      ? "Hurmatli " + parentRaw + "!"
+      : "Hurmatli " + studentName + "ning ota-onasi!";
 
     if (lastAttempt) {
       lastAttempt.student = studentName;
-      lastAttempt.parent = parentRaw || `${studentName}ning ota-onasi`;
+      lastAttempt.parent = parentRaw || (studentName + "ning ota-onasi");
       resultsLog[0] = lastAttempt;
       localStorage.setItem("lr_results", JSON.stringify(resultsLog));
 
       const tgText = encodeURIComponent(
-        `🎓 LinguaRano Online Academy — Tasdiqlangan Natija\n` +
-        `👤 O'quvchi: ${studentName}\n` +
-        `🆔 Hujjat ID: ${lastAttempt.id}\n` +
-        `📊 Natija: ${lastAttempt.score}/25 (${lastAttempt.percent}%)\n` +
-        `📅 Sana: ${lastAttempt.date}`
+        "🎓 LinguaRano Online Academy — Tasdiqlangan Natija\n" +
+        "👤 O'quvchi: " + studentName + "\n" +
+        "🆔 Hujjat ID: " + lastAttempt.id + "\n" +
+        "📊 Natija: " + lastAttempt.score + "/25 (" + lastAttempt.percent + "%)\n" +
+        "📅 Sana: " + lastAttempt.date
       );
-      document.getElementById("sendTgResultBtn").href = `https://t.me{tgText}`;
+      document.getElementById("sendTgResultBtn").href = "https://t.me" + tgText;
     }
 
     const proofText =
-      `LINGUARANO ONLINE ACADEMY TASDIQNOMA\n` +
-      `ID: ${lastAttempt.id}\n` +
-      `O'quvchi: ${studentName}\n` +
-      `Kurs: Ingliz tili onlayn o'quv kursi\n` +
-      `Natija: ${lastAttempt.score}/25 (${lastAttempt.percent}%)\n` +
-      `Sana: ${lastAttempt.date}\n` +
-      `Rahbar: Tangirova Ra'no`;
+      "LINGUARANO ONLINE ACADEMY TASDIQNOMA\n" +
+      "ID: " + lastAttempt.id + "\n" +
+      "O'quvchi: " + studentName + "\n" +
+      "Kurs: Ingliz tili onlayn o'quv kursi\n" +
+      "Natija: " + lastAttempt.score + "/25 (" + lastAttempt.percent + "%)\n" +
+      "Sana: " + lastAttempt.date + "\n" +
+      "Rahbar: Tangirova Ra'no";
 
     const qrSrc = await createQrImage(proofText);
     let qrImg = null;
     if (qrSrc) {
       qrImg = new Image();
       qrImg.src = qrSrc;
-      await new Promise(r => (qrImg.onload = r));
+      await new Promise(r => { qrImg.onload = r; });
     }
 
     // 1. SERTIFIKAT
@@ -1211,8 +1201,8 @@
     ctx1.fillStyle = "#1e293b";
     ctx1.font = "27px Arial, sans-serif";
     const certBody =
-      `LinguaRano Online Academy tomonidan tashkil etilgan Ingliz tili onlayn o‘quv kursi ` +
-      `yakuniy imtihonini muvaffaqiyatli topshirib (${lastAttempt.percent}%), kursni tamomlagani uchun`;
+      "LinguaRano Online Academy tomonidan tashkil etilgan Ingliz tili onlayn o‘quv kursi " +
+      "yakuniy imtihonini muvaffaqiyatli topshirib (" + lastAttempt.percent + "%), kursni tamomlagani uchun";
     const lastY1 = drawWrappedText(ctx1, certBody, 500, 685, 730, 42);
 
     ctx1.fillStyle = "#14284b";
@@ -1247,10 +1237,10 @@
     ctx2.fillStyle = "#1e293b";
     ctx2.font = "28px Arial, sans-serif";
     const thanksBody =
-      `Farzandingiz ${studentName}ning bilim olishga bo‘lgan yuksak intilishi hamda ` +
-      `LinguaRano Online Academyning Ingliz tili onlayn o‘quv kursi yakuniy testida ` +
-      `muvaffaqiyatli qatnashishida ko‘rsatgan e’tiboringiz va qo‘llab-quvvatlashingiz uchun ` +
-      `samimiy minnatdorchilik bildiramiz!`;
+      "Farzandingiz " + studentName + "ning bilim olishga bo‘lgan yuksak intilishi hamda " +
+      "LinguaRano Online Academyning Ingliz tili onlayn o‘quv kursi yakuniy testida " +
+      "muvaffaqiyatli qatnashishida ko‘rsatgan e’tiboringiz va qo‘llab-quvvatlashingiz uchun " +
+      "samimiy minnatdorchilik bildiramiz!";
     drawWrappedText(ctx2, thanksBody, 500, 630, 740, 45);
 
     await drawDocumentFooter(ctx2, qrImg, lastAttempt.id);
@@ -1308,20 +1298,19 @@
     document.getElementById("resultsCount").innerText = resultsLog.length;
     tbody.innerHTML = "";
     if (resultsLog.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b;">Hozircha hech kim test ishlamagan</td></tr>`;
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">Hozircha hech kim test ishlamagan</td></tr>';
       return;
     }
     resultsLog.forEach(r => {
-      tbody.innerHTML += `
-        <tr>
-          <td><strong>${r.id}</strong></td>
-          <td>${r.student}</td>
-          <td>${r.parent}</td>
-          <td>${r.course}</td>
-          <td>${r.score}/${r.total} (${r.percent}%)</td>
-          <td>${r.date}</td>
-        </tr>
-      `;
+      tbody.innerHTML +=
+        '<tr>' +
+          '<td><strong>' + r.id + '</strong></td>' +
+          '<td>' + r.student + '</td>' +
+          '<td>' + r.parent + '</td>' +
+          '<td>' + r.course + '</td>' +
+          '<td>' + r.score + '/' + r.total + ' (' + r.percent + '%)</td>' +
+          '<td>' + r.date + '</td>' +
+        '</tr>';
     });
   }
 
@@ -1331,42 +1320,4 @@
       return;
     }
     let csv = "ID,O'quvchi,Ota-ona,Bo'lim,Ball,Foiz,Sana\n";
-    resultsLog.forEach(r => {
-      csv += `"${r.id}","${r.student}","${r.parent}","${r.course}","${r.score}/${r.total}","${r.percent}%","${r.date}"\n`;
-    });
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "LinguaRano_Natijalar.csv";
-    link.click();
-  }
-
-  function clearResults() {
-    if (confirm("Barcha natijalar ro‘yxatini o‘chirasizmi?")) {
-      resultsLog = [];
-      localStorage.setItem("lr_results", JSON.stringify(resultsLog));
-      renderAdminResults();
-    }
-  }
-
-  function populateAdminSelects() {
-    const s1 = document.getElementById("adminCourseSelect");
-    const s2 = document.getElementById("adminFileCourseSelect");
-    s1.innerHTML = "";
-    s2.innerHTML = "";
-    courses.forEach(c => {
-      s1.innerHTML += `<option value="${c.id}">${c.title}</option>`;
-      s2.innerHTML += `<option value="${c.id}">${c.title}</option>`;
-    });
-  }
-
-  function loadCourseAdminSettings() {
-    const id = document.getElementById("adminCourseSelect").value;
-    const c = courses.find(x => x.id === id);
-    if (!c) return;
-    document.getElementById("adminChannelUrl").value = c.channel || "";
-    document.getElementById("adminCoursePass").value = c.pass || "";
-  }
-
-  function saveCourseAdminSettings() {
-    const id = document.getElementById("adminCourseSelect
+    resultsLog.forEach(r
